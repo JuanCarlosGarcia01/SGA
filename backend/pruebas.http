@@ -1,0 +1,365 @@
+GET http://localhost:3000/alumnos
+
+###
+GET http://localhost:3000/alumnos/1002
+
+###
+POST http://localhost:3000/alumnos
+Content-Type: application/json
+
+{
+    "legajo": 1023,
+    "nombre": "Ramón",
+    "carrera": "Sistemas",
+    "correo": "ramon@mail.com"
+}
+###
+PUT http://localhost:3000/alumnos/1002
+Content-Type: application/json
+
+{
+    "nombre": "Juan Carlos",
+    "carrera": "Programación",
+    "correo": "juan@mail.com"
+}
+
+###
+DELETE http://localhost:3000/alumnos/1021
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhZThjYmUyZGFlOGEwMzFiMGJhNDJiZiIsInJvbCI6ImFkbWluIiwiaWF0IjoxNzk0NTE5NTgwLCJleHAiOjE3OTQ1MjMxODB9.NAL0l5InkKwOdIqqJkjKRXCjlmjQjBoBLMhBgYJ6XJY
+
+###
+POST http://localhost:3000/alumnos
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhZmNjZDU5MjliNzVlNGVhOWExYzQ5ZiIsInJvbCI6ImFkbWluIiwiaWF0IjoxNzk1NTU2MTY3LCJleHAiOjE3OTU1NTk3Njd9.n3oezQSyIGeCyjqvWX7OM8G3SMmrVxKtdPMV_EwJXHM
+
+{
+    "legajo": 1066,
+    "nombre": "Rocío",
+    "carrera": "Programación",
+    "correo": "rocio@mail.com"
+}
+
+###
+GET http://localhost:3000/docentes
+
+###
+POST http://localhost:3000/docentes
+Content-Type: application/json
+
+{
+    "dni": 5222311,
+    "nombre": "Rocío",
+    "especialidad": "Programación",
+    "correo": "rocio@mail.com"
+}
+
+###
+POST https://sga-backend-prueba.onrender.com/auth/login
+Content-Type: application/json
+
+{
+    "email": "admin@sga.com",
+    "password":"claveDePrueba123!"
+}
+
+###
+GET http://localhost:3000/alumnos
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhZmNjZDU5MjliNzVlNGVhOWExYzQ5ZiIsInJvbCI6ImFkbWluIiwiaWF0IjoxNzk1NTU2MTY3LCJleHAiOjE3OTU1NTk3Njd9.n3oezQSyIGeCyjqvWX7OM8G3SMmrVxKtdPMV_EwJXHM
+
+
+###############################################
+# MATERIAS (requieren login)
+###############################################
+# 1) Ejecutar el login de abajo (Send Request) y copiar el "token" de la respuesta.
+# 2) Pegarlo en la variable @token y recién ahí probar las demás.
+@token = PEGAR_ACA_EL_TOKEN_DEL_ADMIN
+@tokenUsuario = PEGAR_ACA_EL_TOKEN_DEL_USUARIO_COMUN
+
+### Login admin
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+    "email": "admin@sga.com",
+    "password": "claveAdmin123"
+}
+
+###
+### Login usuario común (rol "usuario")
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+    "email": "consulta@sga.com",
+    "password": "claveUsuario123"
+}
+
+###
+### Sin token -> 401
+GET http://localhost:3000/materias
+
+###
+### Usuario común puede consultar -> 200
+GET http://localhost:3000/materias
+Authorization: Bearer {{tokenUsuario}}
+
+###
+### Usuario común NO puede registrar -> 403
+POST http://localhost:3000/materias
+Content-Type: application/json
+Authorization: Bearer {{tokenUsuario}}
+
+{
+    "codigo": "USR1",
+    "nombre": "Prueba usuario",
+    "cargaHoraria": 40,
+    "estado": "activa"
+}
+
+###
+### Usuario común NO puede eliminar -> 403
+DELETE http://localhost:3000/materias/PRG4
+Authorization: Bearer {{tokenUsuario}}
+
+### --- CONSULTAS (como admin) ---
+### Listado (con la colección vacía debe devolver [])
+GET http://localhost:3000/materias
+Authorization: Bearer {{token}}
+
+###
+### Consultar por código
+GET http://localhost:3000/materias/PRG4
+Authorization: Bearer {{token}}
+
+###
+### Código inexistente -> 404
+GET http://localhost:3000/materias/NOEXISTE
+Authorization: Bearer {{token}}
+
+### --- ALTAS ---
+### Alta válida -> 201
+POST http://localhost:3000/materias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "codigo": "PRG4",
+    "nombre": "Programación IV",
+    "descripcion": "React, Express y MongoDB",
+    "cargaHoraria": 96,
+    "estado": "activa"
+}
+
+###
+### Otra alta válida (sin descripción) -> 201
+POST http://localhost:3000/materias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "codigo": "BD1",
+    "nombre": "Bases de Datos I",
+    "cargaHoraria": 64,
+    "estado": "inactiva"
+}
+
+###
+### Sin código -> 400
+POST http://localhost:3000/materias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "nombre": "Sin código",
+    "cargaHoraria": 64,
+    "estado": "activa"
+}
+
+###
+### Sin nombre -> 400
+POST http://localhost:3000/materias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "codigo": "X1",
+    "cargaHoraria": 64,
+    "estado": "activa"
+}
+
+###
+### Sin carga horaria -> 400
+POST http://localhost:3000/materias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "codigo": "X1",
+    "nombre": "Sin carga",
+    "estado": "activa"
+}
+
+###
+### Carga horaria = 0 -> 400
+POST http://localhost:3000/materias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "codigo": "X1",
+    "nombre": "Carga cero",
+    "cargaHoraria": 0,
+    "estado": "activa"
+}
+
+###
+### Carga horaria negativa -> 400
+POST http://localhost:3000/materias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "codigo": "X1",
+    "nombre": "Carga negativa",
+    "cargaHoraria": -10,
+    "estado": "activa"
+}
+
+###
+### Carga horaria decimal -> 400
+POST http://localhost:3000/materias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "codigo": "X1",
+    "nombre": "Carga decimal",
+    "cargaHoraria": 32.5,
+    "estado": "activa"
+}
+
+###
+### Código duplicado -> 400
+POST http://localhost:3000/materias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "codigo": "PRG4",
+    "nombre": "Otro nombre distinto",
+    "cargaHoraria": 48,
+    "estado": "activa"
+}
+
+###
+### Estado no permitido -> 400
+POST http://localhost:3000/materias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "codigo": "X1",
+    "nombre": "Estado inválido",
+    "cargaHoraria": 48,
+    "estado": "pendiente"
+}
+
+### --- MODIFICACIONES ---
+### Modificar nombre y descripción -> 200
+PUT http://localhost:3000/materias/PRG4
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "nombre": "Programación IV (React)",
+    "descripcion": "Frontend con React y backend con Express",
+    "cargaHoraria": 96,
+    "estado": "activa"
+}
+
+###
+### Modificar carga horaria y estado, conservando su propio código -> 200
+PUT http://localhost:3000/materias/PRG4
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "codigo": "PRG4",
+    "nombre": "Programación IV (React)",
+    "cargaHoraria": 80,
+    "estado": "inactiva"
+}
+
+###
+### Modificar una materia inexistente -> 404
+PUT http://localhost:3000/materias/NOEXISTE
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "nombre": "No existe",
+    "cargaHoraria": 40,
+    "estado": "activa"
+}
+
+###
+### Cambiar el código por el de otra materia (BD1) -> 400
+PUT http://localhost:3000/materias/PRG4
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "codigo": "BD1",
+    "nombre": "Programación IV (React)",
+    "cargaHoraria": 80,
+    "estado": "activa"
+}
+
+### --- ELIMINACIONES ---
+### Eliminar una materia existente -> 200
+DELETE http://localhost:3000/materias/BD1
+Authorization: Bearer {{token}}
+
+###
+### Volver a consultarla -> 404
+GET http://localhost:3000/materias/BD1
+Authorization: Bearer {{token}}
+
+###
+### Eliminar una materia inexistente -> 404
+DELETE http://localhost:3000/materias/BD1
+Authorization: Bearer {{token}}
+
+
+###
+POST http://localhost:3000/Cursos
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDg2ZGZlYTc0ZTc0MWRhN2Q1NWM0ZCIsInJvbCI6ImFkbWluIiwiaWF0IjoxNzk1NzE2MzI2LCJleHAiOjE3OTU3MjM1MjZ9.nQANrnAxxV5RGjce4YJiw6As_gxhlupZ9m9sk2OSTPc
+
+{
+    "codigo": 111,
+    "nombre": "Programación Web",
+    "docente": "Marta",
+    "duracion": 64
+}
+
+
+###
+GET http://localhost:3000/Cursos
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDg2ZGZlYTc0ZTc0MWRhN2Q1NWM0ZCIsInJvbCI6ImFkbWluIiwiaWF0IjoxNzk1NzE2MzI2LCJleHAiOjE3OTU3MjM1MjZ9.nQANrnAxxV5RGjce4YJiw6As_gxhlupZ9m9sk2OSTPc
+
+###
+PUT http://localhost:3000/Cursos/111
+Content-Type: application/json 
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDg2ZGZlYTc0ZTc0MWRhN2Q1NWM0ZCIsInJvbCI6ImFkbWluIiwiaWF0IjoxNzk1NzE2MzI2LCJleHAiOjE3OTU3MjM1MjZ9.nQANrnAxxV5RGjce4YJiw6As_gxhlupZ9m9sk2OSTPc
+
+{
+    "codigo": 111,
+    "nombre": "Programación Web",
+    "docente": "Marta",
+    "duracion": 64
+} 
+
+###
+DELETE http://localhost:3000/cursos/111 
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDg2ZGZlYTc0ZTc0MWRhN2Q1NWM0ZCIsInJvbCI6ImFkbWluIiwiaWF0IjoxNzk1NzE2MzI2LCJleHAiOjE3OTU3MjM1MjZ9.nQANrnAxxV5RGjce4YJiw6As_gxhlupZ9m9sk2OSTPc
